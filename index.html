@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pearlora Handbags</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      scroll-behavior: smooth;
+    }
+    header {
+      background: #f8f8f8;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+    header h1 { margin: 0; }
+    .cart-icon {
+      cursor: pointer;
+      font-size: 1.5rem;
+      position: relative;
+    }
+    .cart-icon span {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      background: red;
+      color: #fff;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.8rem;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+    }
+    .product {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .product img {
+      max-width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .product button, .checkout-btn, .pay-btn {
+      padding: 10px 20px;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    .cart-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 350px;
+      height: 100%;
+      background: #fff;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+      transform: translateX(100%);
+      transition: 0.3s;
+      padding: 1rem;
+      overflow-y: auto;
+      z-index: 999;
+    }
+    .cart-panel.active { transform: translateX(0); }
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      z-index: 998;
+    }
+    .overlay.active { display: block; }
+    .modal {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 1001;
+      max-width: 500px;
+    }
+    .modal.active { display: block; }
+    .thank-you {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeIn 1s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .progress {
+      display: flex;
+      justify-content: space-around;
+      margin: 2rem auto;
+      max-width: 600px;
+    }
+    .step {
+      flex: 1;
+      padding: 10px;
+      margin: 0 5px;
+      background: #eee;
+      border-radius: 20px;
+      text-align: center;
+      opacity: 0.5;
+      transition: all 0.5s ease;
+    }
+    .step.active {
+      background: green;
+      color: white;
+      font-weight: bold;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Pearlora</h1>
+    <div class="cart-icon" onclick="toggleCart()">🛒<span id="cart-count">0</span></div>
+  </header>
+
+  <section style="position: relative;">
+    <img src="ninety percent.jpg" alt="Pearlora Banner" style="width: 100%; height: auto; max-height: 90vh; object-fit: cover;">
+    <button onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})"
+            style="position: absolute; bottom: 30px; left: 30px; padding: 12px 28px; font-size: 1rem;
+                   background: #fff; color: #000; border: none; border-radius: 30px;
+                   font-weight: bold; cursor: pointer;">
+      Shop Now
+    </button>
+  </section>
+
+  <!-- Product 1 to 30 -->
+<div class="product">
+  <img src="p1.jpg" alt="Product 1" onclick="showModal('p1')">
+  <h3>Product 1</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p1"></label>
+  <button onclick="addToCart('p1', 'Product 1', 1, 'p1.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p2.jpg" alt="Product 2" onclick="showModal('p2')">
+  <h3>Product 2</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p2"></label>
+  <button onclick="addToCart('p2', 'Product 2', 1, 'p2.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p3.jpg" alt="Product 3" onclick="showModal('p3')">
+  <h3>Product 3</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p3"></label>
+  <button onclick="addToCart('p3', 'Product 3', 1, 'p3.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p4.jpg" alt="Product 4" onclick="showModal('p4')">
+  <h3>Product 4</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p4"></label>
+  <button onclick="addToCart('p4', 'Product 4', 1, 'p4.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p5.jpg" alt="Product 5" onclick="showModal('p5')">
+  <h3>Product 5</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p5"></label>
+  <button onclick="addToCart('p5', 'Product 5', 1, 'p5.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p6.jpg" alt="Product 6" onclick="showModal('p6')">
+  <h3>Product 6</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p6"></label>
+  <button onclick="addToCart('p6', 'Product 6', 1, 'p6.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p7.jpg" alt="Product 7" onclick="showModal('p7')">
+  <h3>Product 7</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p7"></label>
+  <button onclick="addToCart('p7', 'Product 7', 1, 'p7.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p8.jpg" alt="Product 8" onclick="showModal('p8')">
+  <h3>Product 8</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p8"></label>
+  <button onclick="addToCart('p8', 'Product 8', 1, 'p8.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p9.jpg" alt="Product 9" onclick="showModal('p9')">
+  <h3>Product 9</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p9"></label>
+  <button onclick="addToCart('p9', 'Product 9', 1, 'p9.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p10.jpg" alt="Product 10" onclick="showModal('p10')">
+  <h3>Product 10</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p10"></label>
+  <button onclick="addToCart('p10', 'Product 10', 1, 'p10.jpg')">Add to Cart</button>
+</div>
+<div class="product">
+  <img src="p11.jpg" alt="Product 11" onclick="showModal('p11')">
+  <h3>Product 11</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p11"></label>
+  <button onclick="addToCart('p11', 'Product 11', 1, 'p11.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p12.jpg" alt="Product 12" onclick="showModal('p12')">
+  <h3>Product 12</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p12"></label>
+  <button onclick="addToCart('p12', 'Product 12', 1, 'p12.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p13.jpg" alt="Product 13" onclick="showModal('p13')">
+  <h3>Product 13</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p13"></label>
+  <button onclick="addToCart('p13', 'Product 13', 1, 'p13.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p14.jpg" alt="Product 14" onclick="showModal('p14')">
+  <h3>Product 14</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p14"></label>
+  <button onclick="addToCart('p14', 'Product 14', 1, 'p14.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p15.jpg" alt="Product 15" onclick="showModal('p15')">
+  <h3>Product 15</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p15"></label>
+  <button onclick="addToCart('p15', 'Product 15', 1, 'p15.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p16.jpg" alt="Product 16" onclick="showModal('p16')">
+  <h3>Product 16</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p16"></label>
+  <button onclick="addToCart('p16', 'Product 16', 1, 'p16.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p17.jpg" alt="Product 17" onclick="showModal('p17')">
+  <h3>Product 17</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p17"></label>
+  <button onclick="addToCart('p17', 'Product 17', 1, 'p17.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p18.jpg" alt="Product 18" onclick="showModal('p18')">
+  <h3>Product 18</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p18"></label>
+  <button onclick="addToCart('p18', 'Product 18', 1, 'p18.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p19.jpg" alt="Product 19" onclick="showModal('p19')">
+  <h3>Product 19</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p19"></label>
+  <button onclick="addToCart('p19', 'Product 19', 1, 'p19.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p20.jpg" alt="Product 20" onclick="showModal('p20')">
+  <h3>Product 20</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p20"></label>
+  <button onclick="addToCart('p20', 'Product 20', 1, 'p20.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p21.jpg" alt="Product 21" onclick="showModal('p21')">
+  <h3>Product 21</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p21"></label>
+  <button onclick="addToCart('p21', 'Product 21', 1, 'p21.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p22.jpg" alt="Product 22" onclick="showModal('p22')">
+  <h3>Product 22</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p22"></label>
+  <button onclick="addToCart('p22', 'Product 22', 1, 'p22.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p23.jpg" alt="Product 23" onclick="showModal('p23')">
+  <h3>Product 23</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p23"></label>
+  <button onclick="addToCart('p23', 'Product 23', 1, 'p23.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p24.jpg" alt="Product 24" onclick="showModal('p24')">
+  <h3>Product 24</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p24"></label>
+  <button onclick="addToCart('p24', 'Product 24', 1, 'p24.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p25.jpg" alt="Product 25" onclick="showModal('p25')">
+  <h3>Product 25</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p25"></label>
+  <button onclick="addToCart('p25', 'Product 25', 1, 'p25.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p26.jpg" alt="Product 26" onclick="showModal('p26')">
+  <h3>Product 26</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p26"></label>
+  <button onclick="addToCart('p26', 'Product 26', 1, 'p26.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p27.jpg" alt="Product 27" onclick="showModal('p27')">
+  <h3>Product 27</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p27"></label>
+  <button onclick="addToCart('p27', 'Product 27', 1, 'p27.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p28.jpg" alt="Product 28" onclick="showModal('p28')">
+  <h3>Product 28</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p28"></label>
+  <button onclick="addToCart('p28', 'Product 28', 1, 'p28.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p29.jpg" alt="Product 29" onclick="showModal('p29')">
+  <h3>Product 29</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p29"></label>
+  <button onclick="addToCart('p29', 'Product 29', 1, 'p29.jpg')">Add to Cart</button>
+</div>
+
+<div class="product">
+  <img src="p30.jpg" alt="Product 30" onclick="showModal('p30')">
+  <h3>Product 30</h3>
+  <p>₹1</p>
+  <label>Qty: <input type="number" min="1" value="1" id="qty-p30"></label>
+  <button onclick="addToCart('p30', 'Product 30', 1, 'p30.jpg')">Add to Cart</button>
+</div>
+ </section>
+
+  <div class="overlay" id="overlay" onclick="closeCart(); closeModal();"></div>
+  <div class="cart-panel" id="cartPanel">
+    <h3>Your Cart</h3>
+    <div id="cartItems"></div>
+    <p><strong>Total:</strong> ₹<span id="cartTotal">0</span></p>
+    <button class="checkout-btn" onclick="showCheckout()">Proceed to Checkout</button>
+  </div>
+
+  <div class="modal" id="productModal"></div>
+
+  <div class="modal" id="checkoutModal">
+    <h3>Checkout</h3>
+    <form id="checkoutForm" onsubmit="confirmOrder(event)">
+      <input type="text" id="custName" placeholder="Full Name" required><br><br>
+      <input type="tel" id="custPhone" placeholder="Phone Number" required><br><br>
+      <textarea id="custAddress" placeholder="Full Address" required></textarea><br><br>
+      <div id="orderSummary"></div>
+      <button type="submit" class="pay-btn">Confirm & Pay</button>
+    </form>
+  </div>
+
+  <div class="thank-you" id="thankYou">
+    <h2>🎉 Thank you for your order!</h2>
+    <p>Your Order ID is <strong id="orderIdDisplay"></strong></p>
+    <div class="progress" id="trackingProgress">
+      <div class="step" id="step1">📦 Packed</div>
+      <div class="step" id="step2">🚚 Shipped</div>
+      <div class="step" id="step3">📍 Out for Delivery</div>
+    </div>
+    <div id="thankYouSummary"></div>
+  </div>
+
+  <script>
+    let cart = [];
+    let orderCount = Math.floor(Math.random() * 9000) + 1000;
+
+    function addToCart(id, name, price, image) {
+      const qty = parseInt(document.getElementById(`qty-${id}`).value);
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ id, name, price, image, qty });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartCount = document.getElementById('cart-count');
+      const cartItems = document.getElementById('cartItems');
+      const cartTotal = document.getElementById('cartTotal');
+      cartCount.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartItems.innerHTML = '';
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        cartItems.innerHTML += `<div><img src="${item.image}" width="50"> ${item.name} x ${item.qty} = ₹${item.price * item.qty}</div>`;
+      });
+      cartTotal.textContent = total;
+    }
+
+    function toggleCart() {
+      document.getElementById('cartPanel').classList.toggle('active');
+      document.getElementById('overlay').classList.toggle('active');
+    }
+
+    function closeCart() {
+      document.getElementById('cartPanel').classList.remove('active');
+      document.getElementById('overlay').classList.remove('active');
+    }
+
+    function showModal(id) {
+      const modal = document.getElementById('productModal');
+      modal.innerHTML = `<h2>${id}</h2><img src="${id}-front.jpg" style="max-width:100%">`;
+      modal.classList.add('active');
+      document.getElementById('overlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('productModal').classList.remove('active');
+      document.getElementById('checkoutModal').classList.remove('active');
+      document.getElementById('overlay').classList.remove('active');
+    }
+
+    function showCheckout() {
+      document.getElementById('checkoutModal').classList.add('active');
+      document.getElementById('overlay').classList.add('active');
+      const summary = document.getElementById('orderSummary');
+      let total = 0;
+      summary.innerHTML = '<h4>Order Summary:</h4>';
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        summary.innerHTML += `<div>${item.name} x ${item.qty} = ₹${item.price * item.qty}</div>`;
+      });
+      summary.innerHTML += `<strong>Total: ₹${total}</strong>`;
+    }
+
+    function confirmOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      if (!name || !phone || !address) {
+        alert("Please fill all details.");
+        return;
+      }
+
+      const today = new Date();
+      const dateStr = today.getFullYear().toString() + String(today.getMonth()+1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
+      const orderId = `${dateStr}-${orderCount}`;
+      document.getElementById("orderIdDisplay").innerText = orderId;
+
+      let total = 0;
+      const orderDetails = cart.map(item => {
+        total += item.price * item.qty;
+        return `${item.name} x ${item.qty} = ₹${item.price * item.qty}`;
+      }).join(" | ");
+
+      fetch("https://script.google.com/macros/s/AKfycbxfnjDd1m2gk9If18YaMiExsrptqAJ2io6K6ygYV-uG8gkQcZrKxJtYwefk--vIiP_L/exec", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: orderId,
+          name: name,
+          phone: phone,
+          address: address,
+          items: orderDetails,
+          total: total
+        })
+      }).then(res => res.json())
+        .then(data => {
+          console.log("Order saved:", data);
+        }).catch(err => {
+          console.error("Error saving to sheet:", err);
+        });
+
+      const upiLink = `upi://pay?pa=yourupi@upi&pn=Pearlora&mc=0000&tid=${orderId}&tr=${orderId}&tn=Order%20Payment%20${orderId}&am=${total}&cu=INR`;
+      document.getElementById("checkoutModal").classList.remove("active");
+      document.getElementById("overlay").classList.remove("active");
+      window.open(upiLink, "_blank");
+
+      document.getElementById("thankYou").style.display = "block";
+      const summary = document.createElement("div");
+      summary.innerHTML = `<h3>Order Summary</h3><p><strong>Name:</strong> ${name}</p><p><strong>Phone:</strong> ${phone}</p><p><strong>Address:</strong> ${address.replace(/\n/g, '<br>')}</p>`;
+      cart.forEach(item => {
+        summary.innerHTML += `<div>${item.name} x ${item.qty} = ₹${item.price * item.qty}</div>`;
+      });
+      summary.innerHTML += `<strong>Total Paid: ₹${total}</strong>`;
+      document.getElementById("thankYouSummary").innerHTML = summary.innerHTML;
+
+      cart = [];
+      updateCart();
+      updateProgressSteps();
+    }
+
+    function updateProgressSteps() {
+      const steps = ["step1", "step2", "step3"];
+      let index = 0;
+      function activateNextStep() {
+        if (index < steps.length) {
+          document.getElementById(steps[index]).classList.add("active");
+          index++;
+          setTimeout(activateNextStep, 3000);
+        }
+      }
+      activateNextStep();
+    }
+  </script>
+</body>
+</html>
